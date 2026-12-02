@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package pod;
+
+option go_package = "pod-backend/proto";
+
+service PodService {
+  rpc SendCommand (CommandRequest) returns (CommandResponse);
+  rpc TelemetryStream (Empty) returns (stream TelemetryFrame);
+}
+
+message Empty {}
+
+message CommandRequest {
+  string command = 1;
+}
+
+message CommandResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CoolingTelemetry {
+  repeated float temperatures = 1;
+  float flow_rate = 2;
+  bool flow_error = 3;
+}
+
+message LevitationTelemetry {
+  float gap_mm = 1;
+  float target_current = 2;
+}
+
+message TelemetryFrame {
+  oneof data {
+    CoolingTelemetry cooling = 1;
+    LevitationTelemetry levitation = 2;
+  }
+}
